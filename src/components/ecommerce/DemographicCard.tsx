@@ -31,7 +31,7 @@ export default function DemographicCard() {
 
         <CardMenu items={[{ label: "View More" }, { label: "Delete" }]} />
       </div>
-      <div className="my-6 h-[212px] overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800">
+      <div className="my-6 h-[212px] overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 dark:border-gray-800 dark:bg-gray-900">
         <CountryMap markers={markers} />
       </div>
 

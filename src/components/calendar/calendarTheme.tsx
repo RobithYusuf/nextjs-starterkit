@@ -97,20 +97,21 @@ export const calendarTheme: CalendarOptions = {
   blockEventTitleClass: "text-sm font-normal text-gray-700",
   blockEventTimeClass: "text-sm font-normal text-gray-700",
   rowEventClass: ({ isStart, isEnd }) =>
-    cn("mb-1", isStart && "ms-5", isEnd && "me-2.5"),
+    cn("mb-1", isStart && "ms-1 sm:ms-5", isEnd && "me-1 sm:me-2.5"),
   rowEventBeforeClass: ({ event }) =>
     cn(
-      "my-2.5 ms-4 h-5 w-1 shrink-0 rounded-sm",
+      "my-2.5 ms-1 h-5 w-1 shrink-0 rounded-sm sm:ms-4",
       colorsOf(event.extendedProps.color).bar,
     ),
-  rowEventInnerClass: "flex gap-1 py-2.5 pe-3 ps-4",
-  rowEventTitleClass: "overflow-hidden whitespace-nowrap",
+  rowEventInnerClass:
+    "flex gap-1 py-2.5 ps-1 pe-1 max-sm:text-xs sm:ps-4 sm:pe-3",
+  rowEventTitleClass: "overflow-hidden whitespace-nowrap max-sm:text-xs",
   columnEventClass: "mb-px ring ring-white dark:ring-gray-900",
   columnEventInnerClass: "flex flex-col p-2",
 
   // "+2 more"
   dayMaxEvents: 3,
-  rowMoreLinkClass: `ms-5 me-2.5 mb-1 rounded-lg ${focusRing}`,
+  rowMoreLinkClass: `ms-1 me-1 mb-1 rounded-lg sm:ms-5 sm:me-2.5 ${focusRing}`,
   rowMoreLinkInnerClass:
     "px-2 py-1 text-xs font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400",
   popoverClass: `z-50 min-w-60 rounded-xl border ${line} bg-white shadow-theme-lg dark:bg-gray-dark`,

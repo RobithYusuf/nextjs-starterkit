@@ -129,7 +129,7 @@ export default function RecentOrders() {
         </div>
       </div>
       <div className="max-w-full overflow-x-auto">
-        <Table>
+        <Table className="w-full min-w-[560px]">
           {/* Table Header */}
           <TableHeader className="border-y border-gray-100 dark:border-gray-800">
             <TableRow>
