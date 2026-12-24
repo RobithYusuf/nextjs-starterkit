@@ -91,6 +91,8 @@ Use npm: the `overrides` in `package.json` replace vulnerable indirect dependenc
 
 To add a page, copy `src/app/(admin)/(others-pages)/blank` and add its path to `src/config/navigation.ts`. A test fails when the menu links to a page that does not exist.
 
+`next dev` writes `AGENTS.md`, which points coding agents to the documentation of the installed Next.js version. Set `agentRules: false` in `next.config.ts` if you do not want it.
+
 Search the code for `TODO` to find every place that expects your own logic.
 
 ### Project structure
