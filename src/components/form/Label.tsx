@@ -1,27 +1,17 @@
-import React, { FC, ReactNode } from "react";
-import { twMerge } from "tailwind-merge";
+import type { ComponentPropsWithRef } from "react";
+import { cn } from "@/lib/utils";
 
-interface LabelProps {
-  htmlFor?: string;
-  children: ReactNode;
-  className?: string;
-}
-
-const Label: FC<LabelProps> = ({ htmlFor, children, className }) => {
+export default function Label({
+  className,
+  ...props
+}: ComponentPropsWithRef<"label">) {
   return (
     <label
-      htmlFor={htmlFor}
-      className={twMerge(
-        // Default classes that apply by default
+      className={cn(
         "mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400",
-
-        // User-defined className that can override the default margin
         className,
       )}
-    >
-      {children}
-    </label>
+      {...props}
+    />
   );
-};
-
-export default Label;
+}

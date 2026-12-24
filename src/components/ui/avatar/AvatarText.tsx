@@ -8,7 +8,8 @@ interface AvatarTextProps {
 const AvatarText: React.FC<AvatarTextProps> = ({ name, className = "" }) => {
   // Generate initials from name
   const initials = name
-    .split(" ")
+    .split(/\s+/)
+    .filter(Boolean)
     .map((word) => word[0])
     .join("")
     .toUpperCase()

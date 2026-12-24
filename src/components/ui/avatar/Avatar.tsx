@@ -17,6 +17,16 @@ const sizeClasses = {
   xxlarge: "h-16 w-16 max-w-16",
 };
 
+// Rendered size in pixels, so the browser never downloads a larger image.
+const pixelSizes = {
+  xsmall: 24,
+  small: 32,
+  medium: 40,
+  large: 48,
+  xlarge: 56,
+  xxlarge: 64,
+};
+
 const statusSizeClasses = {
   xsmall: "h-1.5 w-1.5 max-w-1.5",
   small: "h-2 w-2 max-w-2",
@@ -42,9 +52,8 @@ const Avatar: React.FC<AvatarProps> = ({
     <div className={`relative rounded-full ${sizeClasses[size]}`}>
       {/* Avatar Image */}
       <Image
-        width="0"
-        height="0"
-        sizes="100vw"
+        width={pixelSizes[size]}
+        height={pixelSizes[size]}
         src={src}
         alt={alt}
         className="w-full rounded-full object-cover"

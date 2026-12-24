@@ -1,63 +1,61 @@
-import React from "react";
+import { type ComponentPropsWithRef, useId } from "react";
+import { cn } from "@/lib/utils";
 
-interface TextareaProps {
-  placeholder?: string; // Placeholder text
-  rows?: number; // Number of rows
-  value?: string; // Current value
-  onChange?: (value: string) => void; // Change handler
-  className?: string; // Additional CSS classes
-  disabled?: boolean; // Disabled state
-  error?: boolean; // Error state
-  hint?: string; // Hint text to display
+interface TextAreaProps extends Omit<
+  ComponentPropsWithRef<"textarea">,
+  "onChange"
+> {
+  onChange?: (value: string) => void;
+  error?: boolean;
+  /** Help or validation message shown below the field. */
+  hint?: string;
 }
 
-const TextArea: React.FC<TextareaProps> = ({
-  placeholder = "Enter your message", // Default placeholder
-  rows = 3, // Default number of rows
-  value = "", // Default value
-  onChange, // Callback for changes
-  className = "", // Additional custom styles
-  disabled = false, // Disabled state
-  error = false, // Error state
-  hint = "", // Default hint text
-}) => {
-  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    if (onChange) {
-      onChange(e.target.value);
-    }
-  };
-
-  let textareaClasses = `w-full rounded-lg border px-4 py-2.5 text-sm shadow-theme-xs focus:outline-hidden ${className}`;
-
-  if (disabled) {
-    textareaClasses += ` bg-gray-100 opacity-50 text-gray-500 border-gray-300 cursor-not-allowed dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700`;
-  } else if (error) {
-    textareaClasses += ` bg-transparent text-gray-400 border-gray-300 focus:border-error-300 focus:ring-3 focus:ring-error-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-error-800`;
-  } else {
-    textareaClasses += ` bg-transparent text-gray-400 border-gray-300 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:focus:border-brand-800`;
-  }
+export default function TextArea({
+  placeholder = "Enter your message",
+  rows = 3,
+  onChange,
+  className,
+  disabled = false,
+  error = false,
+  hint,
+  "aria-describedby": describedBy,
+  ...props
+}: TextAreaProps) {
+  const hintId = useId();
 
   return (
     <div className="relative">
       <textarea
         placeholder={placeholder}
         rows={rows}
-        value={value}
-        onChange={handleChange}
         disabled={disabled}
-        className={textareaClasses}
+        onChange={(event) => onChange?.(event.target.value)}
+        aria-invalid={error || undefined}
+        aria-describedby={
+          [describedBy, hint && hintId].filter(Boolean).join(" ") || undefined
+        }
+        className={cn(
+          "w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800",
+          error &&
+            "border-error-500 focus:border-error-300 focus:ring-error-500/10 dark:border-error-500 dark:focus:border-error-800",
+          disabled &&
+            "cursor-not-allowed bg-gray-100 text-gray-500 opacity-50 dark:bg-gray-800 dark:text-gray-400",
+          className,
+        )}
+        {...props}
       />
       {hint && (
         <p
-          className={`mt-2 text-sm ${
-            error ? "text-error-500" : "text-gray-500 dark:text-gray-400"
-          }`}
+          id={hintId}
+          className={cn(
+            "mt-2 text-sm",
+            error ? "text-error-500" : "text-gray-500 dark:text-gray-400",
+          )}
         >
           {hint}
         </p>
       )}
     </div>
   );
-};
-
-export default TextArea;
+}

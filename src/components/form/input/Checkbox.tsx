@@ -1,39 +1,45 @@
-import type React from "react";
+import type { ComponentPropsWithRef } from "react";
+import { cn } from "@/lib/utils";
 
-interface CheckboxProps {
+interface CheckboxProps extends Omit<
+  ComponentPropsWithRef<"input">,
+  "type" | "checked" | "onChange"
+> {
   label?: string;
   checked: boolean;
-  className?: string;
-  id?: string;
   onChange: (checked: boolean) => void;
-  disabled?: boolean;
 }
 
-const Checkbox: React.FC<CheckboxProps> = ({
+export default function Checkbox({
   label,
   checked,
-  id,
   onChange,
-  className = "",
+  className,
   disabled = false,
-}) => {
+  ...props
+}: CheckboxProps) {
   return (
     <label
-      className={`group flex cursor-pointer items-center space-x-3 ${
-        disabled ? "cursor-not-allowed opacity-60" : ""
-      }`}
+      className={cn(
+        "group flex cursor-pointer items-center space-x-3",
+        disabled && "cursor-not-allowed opacity-60",
+      )}
     >
       <div className="relative h-5 w-5">
         <input
-          id={id}
           type="checkbox"
-          className={`h-5 w-5 cursor-pointer appearance-none rounded-md border border-gray-300 checked:border-transparent checked:bg-brand-500 disabled:opacity-60 dark:border-gray-700 ${className}`}
+          className={cn(
+            "h-5 w-5 cursor-pointer appearance-none rounded-md border border-gray-300 checked:border-transparent checked:bg-brand-500 focus-visible:ring-3 focus-visible:ring-brand-500/20 focus-visible:outline-hidden disabled:opacity-60 dark:border-gray-700",
+            className,
+          )}
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
           disabled={disabled}
+          {...props}
         />
         {checked && (
           <svg
+            aria-hidden="true"
             className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform"
             xmlns="http://www.w3.org/2000/svg"
             width="14"
@@ -50,8 +56,9 @@ const Checkbox: React.FC<CheckboxProps> = ({
             />
           </svg>
         )}
-        {disabled && (
+        {disabled && !checked && (
           <svg
+            aria-hidden="true"
             className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform"
             xmlns="http://www.w3.org/2000/svg"
             width="14"
@@ -76,6 +83,4 @@ const Checkbox: React.FC<CheckboxProps> = ({
       )}
     </label>
   );
-};
-
-export default Checkbox;
+}

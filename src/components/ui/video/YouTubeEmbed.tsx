@@ -27,13 +27,14 @@ const YouTubeEmbed: React.FC<YouTubeEmbedProps> = ({
       className={`overflow-hidden rounded-lg ${aspectRatioClass} ${className}`}
     >
       <iframe
-        src={`https://www.youtube.com/embed/${videoId}`}
+        src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`}
         title={title}
-        frameBorder="0"
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen
         className="h-full w-full"
-      ></iframe>
+      />
     </div>
   );
 };

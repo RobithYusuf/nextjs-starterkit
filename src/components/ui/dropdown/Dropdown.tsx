@@ -1,47 +1,60 @@
 "use client";
-import type React from "react";
-import { useEffect, useRef } from "react";
+
+import { type ReactNode, useEffect, useRef } from "react";
+import { cn } from "@/lib/utils";
 
 interface DropdownProps {
   isOpen: boolean;
   onClose: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }
 
-export const Dropdown: React.FC<DropdownProps> = ({
+/**
+ * Floating panel. Render it next to its toggle button inside one `relative`
+ * wrapper: clicks inside that wrapper are left to the button, clicks anywhere
+ * else (and Escape) close the panel.
+ */
+export function Dropdown({
   isOpen,
   onClose,
   children,
-  className = "",
-}) => {
+  className,
+}: DropdownProps) {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node) &&
-        !(event.target as HTMLElement).closest(".dropdown-toggle")
-      ) {
-        onClose();
-      }
+    if (!isOpen) return;
+    const wrapper = dropdownRef.current?.parentElement;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!wrapper?.contains(event.target as Node)) onClose();
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      onClose();
+      wrapper?.querySelector<HTMLElement>("[aria-expanded]")?.focus();
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [onClose]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
   return (
     <div
       ref={dropdownRef}
-      className={`absolute right-0 z-40 mt-2 rounded-xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark ${className}`}
+      className={cn(
+        "absolute right-0 z-40 mt-2 rounded-xl border border-gray-200 bg-white shadow-theme-lg dark:border-gray-800 dark:bg-gray-dark",
+        className,
+      )}
     >
       {children}
     </div>
   );
-};
+}

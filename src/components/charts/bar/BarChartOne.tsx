@@ -1,7 +1,6 @@
 "use client";
-import React from "react";
 
-import { ApexOptions } from "apexcharts";
+import type { ApexOptions } from "apexcharts";
 
 import dynamic from "next/dynamic";
 // Dynamically import the ReactApexChart component
@@ -97,7 +96,7 @@ export default function BarChartOne() {
   ];
   return (
     <div className="custom-scrollbar max-w-full overflow-x-auto">
-      <div id="chartOne" className="min-w-[1000px]">
+      <div className="min-w-[1000px]">
         <ReactApexChart
           options={options}
           series={series}

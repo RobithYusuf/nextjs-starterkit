@@ -1,64 +1,29 @@
-import React, { ReactNode } from "react";
+import type { ComponentPropsWithRef } from "react";
+import { cn } from "@/lib/utils";
 
-// Props for Table
-interface TableProps {
-  children: ReactNode; // Table content (thead, tbody, etc.)
-  className?: string; // Optional className for styling
+function Table({ className, ...props }: ComponentPropsWithRef<"table">) {
+  return <table className={cn("min-w-full", className)} {...props} />;
 }
 
-// Props for TableHeader
-interface TableHeaderProps {
-  children: ReactNode; // Header row(s)
-  className?: string; // Optional className for styling
+function TableHeader(props: ComponentPropsWithRef<"thead">) {
+  return <thead {...props} />;
 }
 
-// Props for TableBody
-interface TableBodyProps {
-  children: ReactNode; // Body row(s)
-  className?: string; // Optional className for styling
+function TableBody(props: ComponentPropsWithRef<"tbody">) {
+  return <tbody {...props} />;
 }
 
-// Props for TableRow
-interface TableRowProps {
-  children: ReactNode; // Cells (th or td)
-  className?: string; // Optional className for styling
+function TableRow(props: ComponentPropsWithRef<"tr">) {
+  return <tr {...props} />;
 }
 
-// Props for TableCell
-interface TableCellProps {
-  children: ReactNode; // Cell content
-  isHeader?: boolean; // If true, renders as <th>, otherwise <td>
-  className?: string; // Optional className for styling
+interface TableCellProps extends ComponentPropsWithRef<"td"> {
+  /** Render a column header (<th>) instead of a data cell (<td>). */
+  isHeader?: boolean;
 }
 
-// Table Component
-const Table: React.FC<TableProps> = ({ children, className }) => {
-  return <table className={`min-w-full ${className}`}>{children}</table>;
-};
-
-// TableHeader Component
-const TableHeader: React.FC<TableHeaderProps> = ({ children, className }) => {
-  return <thead className={className}>{children}</thead>;
-};
-
-// TableBody Component
-const TableBody: React.FC<TableBodyProps> = ({ children, className }) => {
-  return <tbody className={className}>{children}</tbody>;
-};
-
-// TableRow Component
-const TableRow: React.FC<TableRowProps> = ({ children, className }) => {
-  return <tr className={className}>{children}</tr>;
-};
-
-// TableCell Component
-const TableCell: React.FC<TableCellProps> = ({
-  children,
-  isHeader = false,
-  className,
-}) => {
-  const CellTag = isHeader ? "th" : "td";
-  return <CellTag className={` ${className}`}>{children}</CellTag>;
-};
+function TableCell({ isHeader = false, ...props }: TableCellProps) {
+  return isHeader ? <th scope="col" {...props} /> : <td {...props} />;
+}
 
 export { Table, TableHeader, TableBody, TableRow, TableCell };

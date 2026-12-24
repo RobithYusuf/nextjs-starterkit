@@ -1,46 +1,40 @@
 "use client";
-import React, { useState } from "react";
-import ComponentCard from "../../common/ComponentCard";
-import Label from "../Label";
-import Input from "../input/InputField";
-import Select from "../Select";
-import {
-  ChevronDownIcon,
-  EyeCloseIcon,
-  EyeIcon,
-  TimeIcon,
-} from "../../../icons";
+import ComponentCard from "@/components/common/ComponentCard";
+import Label from "@/components/form/Label";
+import PasswordInput from "@/components/form/input/PasswordInput";
+import Input from "@/components/form/input/InputField";
+import Select from "@/components/form/Select";
+import { ChevronDownIcon, TimeIcon } from "@/icons";
 import DatePicker from "@/components/form/date-picker";
 
 export default function DefaultInputs() {
-  const [showPassword, setShowPassword] = useState(false);
   const options = [
     { value: "marketing", label: "Marketing" },
     { value: "template", label: "Template" },
     { value: "development", label: "Development" },
   ];
-  const handleSelectChange = (value: string) => {
-    console.log("Selected value:", value);
-  };
   return (
     <ComponentCard title="Default Inputs">
       <div className="space-y-6">
         <div>
-          <Label>Input</Label>
-          <Input type="text" />
+          <Label htmlFor="text-input">Input</Label>
+          <Input id="text-input" type="text" />
         </div>
         <div>
-          <Label>Input with Placeholder</Label>
-          <Input type="text" placeholder="info@gmail.com" />
+          <Label htmlFor="placeholder-input">Input with Placeholder</Label>
+          <Input
+            id="placeholder-input"
+            type="text"
+            placeholder="info@gmail.com"
+          />
         </div>
         <div>
-          <Label>Select Input</Label>
+          <Label htmlFor="select-input">Select Input</Label>
           <div className="relative">
             <Select
+              id="select-input"
               options={options}
               placeholder="Select an option"
-              onChange={handleSelectChange}
-              className="dark:bg-dark-900"
             />
             <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 dark:text-gray-400">
               <ChevronDownIcon />
@@ -48,23 +42,12 @@ export default function DefaultInputs() {
           </div>
         </div>
         <div>
-          <Label>Password Input</Label>
-          <div className="relative">
-            <Input
-              type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
-            />
-            <button
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute top-1/2 right-4 z-30 -translate-y-1/2 cursor-pointer"
-            >
-              {showPassword ? (
-                <EyeIcon className="fill-gray-500 dark:fill-gray-400" />
-              ) : (
-                <EyeCloseIcon className="fill-gray-500 dark:fill-gray-400" />
-              )}
-            </button>
-          </div>
+          <Label htmlFor="password-input">Password Input</Label>
+          <PasswordInput
+            id="password-input"
+            placeholder="Enter your password"
+            autoComplete="off"
+          />
         </div>
 
         <div>
@@ -72,37 +55,31 @@ export default function DefaultInputs() {
             id="date-picker"
             label="Date Picker Input"
             placeholder="Select a date"
-            onChange={(dates, currentDateString) => {
-              // Handle your logic
-              console.log({ dates, currentDateString });
-            }}
           />
         </div>
 
         <div>
           <Label htmlFor="tm">Time Picker Input</Label>
           <div className="relative">
-            <Input
-              type="time"
-              id="tm"
-              name="tm"
-              onChange={(e) => console.log(e.target.value)}
-            />
+            <Input type="time" id="tm" name="tm" />
             <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-gray-500 dark:text-gray-400">
               <TimeIcon />
             </span>
           </div>
         </div>
         <div>
-          <Label htmlFor="tm">Input with Payment</Label>
+          <Label htmlFor="card-number">Input with Payment</Label>
           <div className="relative">
             <Input
+              id="card-number"
               type="text"
+              inputMode="numeric"
               placeholder="Card number"
               className="pl-[62px]"
             />
             <span className="absolute top-1/2 left-0 flex h-11 w-[46px] -translate-y-1/2 items-center justify-center border-r border-gray-200 dark:border-gray-800">
               <svg
+                aria-hidden="true"
                 width="20"
                 height="20"
                 viewBox="0 0 20 20"

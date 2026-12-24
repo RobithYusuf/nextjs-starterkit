@@ -1,44 +1,55 @@
-import { useEffect } from "react";
-import flatpickr from "flatpickr";
-import "flatpickr/dist/flatpickr.css";
-import Label from "./Label";
-import { CalenderIcon } from "../../icons";
-import Hook = flatpickr.Options.Hook;
-import DateOption = flatpickr.Options.DateOption;
+"use client";
 
-type PropsType = {
+import flatpickr from "flatpickr";
+import { useEffect, useEffectEvent, useRef } from "react";
+import Label from "@/components/form/Label";
+import { CalenderIcon } from "@/icons";
+
+interface DatePickerProps {
   id: string;
+  name?: string;
   mode?: "single" | "multiple" | "range" | "time";
-  onChange?: Hook | Hook[];
-  defaultDate?: DateOption;
+  onChange?: flatpickr.Options.Hook;
+  /** Initial value; later changes are ignored, as with a native input. */
+  defaultDate?: flatpickr.Options.DateOption | flatpickr.Options.DateOption[];
   label?: string;
   placeholder?: string;
-};
+}
 
 export default function DatePicker({
   id,
-  mode,
+  name,
+  mode = "single",
   onChange,
   label,
   defaultDate,
   placeholder,
-}: PropsType) {
-  useEffect(() => {
-    const flatPickr = flatpickr(`#${id}`, {
-      mode: mode || "single",
+}: DatePickerProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleChange: flatpickr.Options.Hook = useEffectEvent((...args) =>
+    onChange?.(...args),
+  );
+
+  // An effect event always sees the latest props without being a dependency.
+  // Otherwise an inline `onChange` would rebuild the picker, and lose the
+  // chosen date, every time the parent renders.
+  const createPicker = useEffectEvent((input: HTMLInputElement) =>
+    flatpickr(input, {
+      mode,
       static: true,
       monthSelectorType: "static",
-      dateFormat: "Y-m-d",
+      dateFormat: mode === "time" ? "H:i" : "Y-m-d",
       defaultDate,
-      onChange,
-    });
+      onChange: handleChange,
+    }),
+  );
 
-    return () => {
-      if (!Array.isArray(flatPickr)) {
-        flatPickr.destroy();
-      }
-    };
-  }, [mode, onChange, id, defaultDate]);
+  useEffect(() => {
+    if (!inputRef.current) return;
+    const picker = createPicker(inputRef.current);
+    return () => picker.destroy();
+  }, [mode]);
 
   return (
     <div>
@@ -46,7 +57,9 @@ export default function DatePicker({
 
       <div className="relative">
         <input
+          ref={inputRef}
           id={id}
+          name={name}
           placeholder={placeholder}
           className="h-11 w-full appearance-none rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/20 focus:outline-hidden dark:border-gray-700 dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 dark:focus:border-brand-800"
         />

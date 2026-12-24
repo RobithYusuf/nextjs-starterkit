@@ -1,54 +1,66 @@
+import { getPageItems } from "@/lib/pagination";
+import { cn } from "@/lib/utils";
+
 type PaginationProps = {
+  /** Current page, starting at 1. */
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
 };
 
-const Pagination: React.FC<PaginationProps> = ({
+const stepClasses =
+  "flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03]";
+
+export default function Pagination({
   currentPage,
   totalPages,
   onPageChange,
-}) => {
-  const pagesAroundCurrent = Array.from(
-    { length: Math.min(3, totalPages) },
-    (_, i) => i + Math.max(currentPage - 1, 1),
-  );
-
+}: PaginationProps) {
   return (
-    <div className="flex items-center">
+    <nav aria-label="Pagination" className="flex flex-wrap items-center gap-2">
       <button
+        type="button"
         onClick={() => onPageChange(currentPage - 1)}
-        disabled={currentPage === 1}
-        className="mr-2.5 flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03]"
+        disabled={currentPage <= 1}
+        className={stepClasses}
       >
         Previous
       </button>
-      <div className="flex items-center gap-2">
-        {currentPage > 3 && <span className="px-2">...</span>}
-        {pagesAroundCurrent.map((page) => (
+      {getPageItems(currentPage, totalPages).map((item) =>
+        typeof item === "number" ? (
           <button
-            key={page}
-            onClick={() => onPageChange(page)}
-            className={`rounded px-4 py-2 ${
-              currentPage === page
+            key={item}
+            type="button"
+            onClick={() => onPageChange(item)}
+            aria-label={`Page ${item}`}
+            aria-current={item === currentPage ? "page" : undefined}
+            className={cn(
+              "flex h-10 min-w-10 items-center justify-center rounded-lg px-2 text-sm font-medium",
+              item === currentPage
                 ? "bg-brand-500 text-white"
-                : "text-gray-700 dark:text-gray-400"
-            } flex h-10 w-10 items-center justify-center rounded-lg text-sm font-medium hover:bg-blue-500/[0.08] hover:text-brand-500 dark:hover:text-brand-500`}
+                : "text-gray-700 hover:bg-brand-500/[0.08] hover:text-brand-500 dark:text-gray-400 dark:hover:text-brand-500",
+            )}
           >
-            {page}
+            {item}
           </button>
-        ))}
-        {currentPage < totalPages - 2 && <span className="px-2">...</span>}
-      </div>
+        ) : (
+          <span
+            key={item}
+            aria-hidden="true"
+            className="flex h-10 min-w-10 items-center justify-center text-gray-500"
+          >
+            …
+          </span>
+        ),
+      )}
       <button
+        type="button"
         onClick={() => onPageChange(currentPage + 1)}
-        disabled={currentPage === totalPages}
-        className="ml-2.5 flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-700 shadow-theme-xs hover:bg-gray-50 disabled:opacity-50 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-white/[0.03]"
+        disabled={currentPage >= totalPages}
+        className={stepClasses}
       >
         Next
       </button>
-    </div>
+    </nav>
   );
-};
-
-export default Pagination;
+}

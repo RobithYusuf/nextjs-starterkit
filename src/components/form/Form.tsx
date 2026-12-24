@@ -1,23 +1,18 @@
-import React, { FC, ReactNode, FormEvent } from "react";
+import type { ComponentPropsWithRef, SubmitEvent } from "react";
 
-interface FormProps {
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
-  children: ReactNode;
-  className?: string;
+interface FormProps extends Omit<ComponentPropsWithRef<"form">, "onSubmit"> {
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
 }
 
-const Form: FC<FormProps> = ({ onSubmit, children, className }) => {
+/** A form handled in the browser: it never reloads the page. */
+export default function Form({ onSubmit, ...props }: FormProps) {
   return (
     <form
+      {...props}
       onSubmit={(event) => {
-        event.preventDefault(); // Prevent default form submission
+        event.preventDefault();
         onSubmit(event);
       }}
-      className={` ${className}`} // Default spacing between form fields
-    >
-      {children}
-    </form>
+    />
   );
-};
-
-export default Form;
+}

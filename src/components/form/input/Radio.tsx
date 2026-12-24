@@ -36,12 +36,12 @@ const Radio: React.FC<RadioProps> = ({
         type="radio"
         value={value}
         checked={checked}
-        onChange={() => !disabled && onChange(value)} // Prevent onChange when disabled
-        className="sr-only"
-        disabled={disabled} // Disable input
+        onChange={() => onChange(value)}
+        className="peer sr-only"
+        disabled={disabled}
       />
       <span
-        className={`flex h-5 w-5 items-center justify-center rounded-full border-[1.25px] ${
+        className={`flex h-5 w-5 items-center justify-center rounded-full border-[1.25px] peer-focus-visible:ring-3 peer-focus-visible:ring-brand-500/20 ${
           checked
             ? "border-brand-500 bg-brand-500"
             : "border-gray-300 bg-transparent dark:border-gray-700"

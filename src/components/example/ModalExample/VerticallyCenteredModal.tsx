@@ -1,5 +1,4 @@
 "use client";
-import React from "react";
 import ComponentCard from "../../common/ComponentCard";
 import Button from "../../ui/button/Button";
 import { Modal } from "../../ui/modal";
@@ -8,8 +7,7 @@ import { useModal } from "@/hooks/useModal";
 export default function VerticallyCenteredModal() {
   const { isOpen, openModal, closeModal } = useModal();
   const handleSave = () => {
-    // Handle save logic here
-    console.log("Saving changes...");
+    // TODO: save the changes here.
     closeModal();
   };
   return (
@@ -18,6 +16,7 @@ export default function VerticallyCenteredModal() {
         Open Modal
       </Button>
       <Modal
+        aria-label="All Done! Success Confirmed"
         isOpen={isOpen}
         onClose={closeModal}
         showCloseButton={false}

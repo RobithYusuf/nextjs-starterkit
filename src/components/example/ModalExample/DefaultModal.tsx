@@ -1,5 +1,4 @@
 "use client";
-import React from "react";
 import ComponentCard from "../../common/ComponentCard";
 
 import { Modal } from "../../ui/modal";
@@ -9,8 +8,7 @@ import { useModal } from "@/hooks/useModal";
 export default function DefaultModal() {
   const { isOpen, openModal, closeModal } = useModal();
   const handleSave = () => {
-    // Handle save logic here
-    console.log("Saving changes...");
+    // TODO: save the changes here.
     closeModal();
   };
   return (
@@ -20,6 +18,7 @@ export default function DefaultModal() {
           Open Modal
         </Button>
         <Modal
+          aria-label="Modal Heading"
           isOpen={isOpen}
           onClose={closeModal}
           className="max-w-[600px] p-5 lg:p-10"

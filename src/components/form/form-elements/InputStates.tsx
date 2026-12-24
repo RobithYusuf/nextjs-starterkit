@@ -1,66 +1,70 @@
 "use client";
-import React, { useState } from "react";
-import ComponentCard from "../../common/ComponentCard";
-import Input from "../input/InputField";
-import Label from "../Label";
+
+import { useState } from "react";
+import ComponentCard from "@/components/common/ComponentCard";
+import Input from "@/components/form/input/InputField";
+import Label from "@/components/form/Label";
+
+const emailPattern = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/;
 
 export default function InputStates() {
   const [email, setEmail] = useState("");
-  const [error, setError] = useState(false);
+  // Do not show a result before anything was typed.
+  const isValid = email !== "" && emailPattern.test(email);
+  const isInvalid = email !== "" && !isValid;
 
-  // Simulate a validation check
-  const validateEmail = (value: string) => {
-    const isValidEmail =
-      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value);
-    setError(!isValidEmail);
-    return isValidEmail;
-  };
-
-  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    setEmail(value);
-    validateEmail(value);
-  };
   return (
     <ComponentCard
       title="Input States"
       desc="Validation styles for error, success and disabled states on form controls."
     >
       <div className="space-y-5 sm:space-y-6">
-        {/* Error Input */}
         <div>
-          <Label>Email</Label>
+          <Label htmlFor="validated-email">Validated while typing</Label>
           <Input
+            id="validated-email"
             type="email"
-            defaultValue={email}
-            error={error}
-            onChange={handleEmailChange}
+            value={email}
+            error={isInvalid}
+            success={isValid}
+            onChange={(event) => setEmail(event.target.value)}
             placeholder="Enter your email"
-            hint={error ? "This is an invalid email address." : ""}
+            hint={
+              isInvalid
+                ? "This is an invalid email address."
+                : isValid
+                  ? "Valid email!"
+                  : undefined
+            }
           />
         </div>
-
-        {/* Success Input */}
         <div>
-          <Label>Email</Label>
+          <Label htmlFor="error-email">Error</Label>
           <Input
+            id="error-email"
             type="email"
-            defaultValue={email}
-            success={!error}
-            onChange={handleEmailChange}
-            placeholder="Enter your email"
-            hint={!error ? "Valid email!" : ""}
+            defaultValue="info@example"
+            error
+            hint="This is an invalid email address."
           />
         </div>
-
-        {/* Disabled Input */}
         <div>
-          <Label>Email</Label>
+          <Label htmlFor="success-email">Success</Label>
           <Input
-            type="text"
+            id="success-email"
+            type="email"
+            defaultValue="info@example.com"
+            success
+            hint="Valid email!"
+          />
+        </div>
+        <div>
+          <Label htmlFor="disabled-email">Disabled</Label>
+          <Input
+            id="disabled-email"
+            type="email"
             defaultValue="disabled@example.com"
-            disabled={true}
-            placeholder="Disabled email"
+            disabled
             hint="This field is disabled."
           />
         </div>

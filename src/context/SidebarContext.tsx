@@ -1,84 +1,83 @@
 "use client";
-import React, { createContext, useContext, useState, useEffect } from "react";
+
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 
 type SidebarContextType = {
+  /** Desktop: full width (true) or icons only (false). */
   isExpanded: boolean;
+  /** Mobile: the sidebar covers the page. */
   isMobileOpen: boolean;
+  /** Desktop: a collapsed sidebar is temporarily expanded by the pointer. */
   isHovered: boolean;
-  activeItem: string | null;
-  openSubmenu: string | null;
   toggleSidebar: () => void;
   toggleMobileSidebar: () => void;
+  closeMobileSidebar: () => void;
   setIsHovered: (isHovered: boolean) => void;
-  setActiveItem: (item: string | null) => void;
-  toggleSubmenu: (item: string) => void;
 };
+
+/** Must match the `lg` breakpoint, where the layout shows the fixed sidebar. */
+export const DESKTOP_MEDIA_QUERY = "(min-width: 1024px)";
 
 const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
-export const useSidebar = () => {
+export function useSidebar() {
   const context = useContext(SidebarContext);
   if (!context) {
     throw new Error("useSidebar must be used within a SidebarProvider");
   }
   return context;
-};
+}
 
-export const SidebarProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+export function SidebarProvider({ children }: { children: ReactNode }) {
   const [isExpanded, setIsExpanded] = useState(true);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [activeItem, setActiveItem] = useState<string | null>(null);
-  const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
+
+  const toggleSidebar = useCallback(() => setIsExpanded((prev) => !prev), []);
+  const toggleMobileSidebar = useCallback(
+    () => setIsMobileOpen((prev) => !prev),
+    [],
+  );
+  const closeMobileSidebar = useCallback(() => setIsMobileOpen(false), []);
 
   useEffect(() => {
-    const handleResize = () => {
-      const mobile = window.innerWidth < 768;
-      setIsMobile(mobile);
-      if (!mobile) {
-        setIsMobileOpen(false);
-      }
+    const desktop = window.matchMedia(DESKTOP_MEDIA_QUERY);
+    const handleChange = () => {
+      if (desktop.matches) setIsMobileOpen(false);
     };
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
+    desktop.addEventListener("change", handleChange);
+    return () => desktop.removeEventListener("change", handleChange);
   }, []);
 
-  const toggleSidebar = () => {
-    setIsExpanded((prev) => !prev);
-  };
-
-  const toggleMobileSidebar = () => {
-    setIsMobileOpen((prev) => !prev);
-  };
-
-  const toggleSubmenu = (item: string) => {
-    setOpenSubmenu((prev) => (prev === item ? null : item));
-  };
+  const value = useMemo(
+    () => ({
+      isExpanded,
+      isMobileOpen,
+      isHovered,
+      toggleSidebar,
+      toggleMobileSidebar,
+      closeMobileSidebar,
+      setIsHovered,
+    }),
+    [
+      isExpanded,
+      isMobileOpen,
+      isHovered,
+      toggleSidebar,
+      toggleMobileSidebar,
+      closeMobileSidebar,
+    ],
+  );
 
   return (
-    <SidebarContext.Provider
-      value={{
-        isExpanded: isMobile ? false : isExpanded,
-        isMobileOpen,
-        isHovered,
-        activeItem,
-        openSubmenu,
-        toggleSidebar,
-        toggleMobileSidebar,
-        setIsHovered,
-        setActiveItem,
-        toggleSubmenu,
-      }}
-    >
-      {children}
-    </SidebarContext.Provider>
+    <SidebarContext.Provider value={value}>{children}</SidebarContext.Provider>
   );
-};
+}

@@ -1,78 +1,98 @@
 "use client";
-import React, { useRef, useEffect } from "react";
+
+import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { cn } from "@/lib/utils";
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   className?: string;
-  children: React.ReactNode;
-  showCloseButton?: boolean; // New prop to control close button visibility
-  isFullscreen?: boolean; // Default to false for backwards compatibility
+  children: ReactNode;
+  showCloseButton?: boolean;
+  isFullscreen?: boolean;
+  /** Name for screen readers, when there is no visible heading to point to. */
+  "aria-label"?: string;
+  /** Id of the heading inside the modal. */
+  "aria-labelledby"?: string;
 }
 
-export const Modal: React.FC<ModalProps> = ({
-  isOpen,
+export function Modal({ isOpen, ...props }: ModalProps) {
+  // Mount the dialog only while it is open so its content starts fresh.
+  return isOpen ? <ModalDialog {...props} /> : null;
+}
+
+/**
+ * Built on the native <dialog>: the browser traps the focus, makes the page
+ * behind it inert, and gives the focus back to the opener on close.
+ */
+function ModalDialog({
   onClose,
   children,
   className,
-  showCloseButton = true, // Default to true for backwards compatibility
+  showCloseButton = true,
   isFullscreen = false,
-}) => {
-  const modalRef = useRef<HTMLDivElement>(null);
+  ...ariaProps
+}: Omit<ModalProps, "isOpen">) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const previousOverflow = document.body.style.overflow;
 
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscape);
-    }
+    dialog?.showModal();
+    document.body.style.overflow = "hidden";
 
     return () => {
-      document.removeEventListener("keydown", handleEscape);
+      dialog?.close();
+      document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen, onClose]);
-
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
-
-    return () => {
-      document.body.style.overflow = "unset";
-    };
-  }, [isOpen]);
-
-  if (!isOpen) return null;
-
-  const contentClasses = isFullscreen
-    ? "w-full h-full"
-    : "relative w-full rounded-3xl bg-white  dark:bg-gray-900";
+  }, []);
 
   return (
-    <div className="modal fixed inset-0 z-99999 flex items-center justify-center overflow-y-auto">
+    <dialog
+      ref={dialogRef}
+      {...ariaProps}
+      onCancel={(event) => {
+        // A file input inside the modal also fires a bubbling `cancel` event.
+        if (event.target !== event.currentTarget) return;
+        // Escape: let the parent decide, so its state never gets out of sync.
+        event.preventDefault();
+        onClose();
+      }}
+      onClose={(event) => {
+        // The browser may skip `cancel` and close the dialog directly.
+        if (event.target === event.currentTarget && !event.currentTarget.open) {
+          onClose();
+        }
+      }}
+      className="fixed inset-0 m-0 flex h-full max-h-none w-full max-w-none items-center-safe justify-center-safe overflow-y-auto bg-transparent p-0 text-inherit backdrop:bg-transparent"
+    >
       {!isFullscreen && (
         <div
+          aria-hidden="true"
           className="fixed inset-0 h-full w-full bg-gray-400/50 backdrop-blur-[32px]"
           onClick={onClose}
-        ></div>
+        />
       )}
       <div
-        ref={modalRef}
-        className={`${contentClasses} ${className}`}
-        onClick={(e) => e.stopPropagation()}
+        className={cn(
+          isFullscreen
+            ? "h-full w-full"
+            : "relative w-full rounded-3xl bg-white dark:bg-gray-900",
+          className,
+        )}
       >
+        {children}
+        {/* Last in the DOM so the content receives the initial focus. */}
         {showCloseButton && (
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close"
             className="absolute top-3 right-3 z-999 flex h-9.5 w-9.5 items-center justify-center rounded-full bg-gray-100 text-gray-400 transition-colors hover:bg-gray-200 hover:text-gray-700 sm:top-6 sm:right-6 sm:h-11 sm:w-11 dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
           >
             <svg
+              aria-hidden="true"
               width="24"
               height="24"
               viewBox="0 0 24 24"
@@ -88,8 +108,7 @@ export const Modal: React.FC<ModalProps> = ({
             </svg>
           </button>
         )}
-        <div>{children}</div>
       </div>
-    </div>
+    </dialog>
   );
-};
+}

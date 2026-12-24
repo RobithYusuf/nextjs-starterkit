@@ -1,9 +1,6 @@
-// svg.d.ts
+// `.svg` files are compiled to React components by SVGR (see next.config.ts).
 declare module "*.svg" {
-  import * as React from "react";
-  export const ReactComponent: React.FunctionComponent<
-    React.SVGProps<SVGSVGElement> & { title?: string }
-  >;
-  const src: string;
-  export default src;
+  import type { FC, SVGProps } from "react";
+  const Icon: FC<SVGProps<SVGSVGElement>>;
+  export default Icon;
 }

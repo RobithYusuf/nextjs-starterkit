@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { ApexOptions } from "apexcharts";
+import type { ApexOptions } from "apexcharts";
 import flatpickr from "flatpickr";
 import ChartTab from "../common/ChartTab";
 import { CalenderIcon } from "../../icons";
@@ -15,15 +15,15 @@ export default function StatisticsChart() {
     if (!datePickerRef.current) return;
 
     const today = new Date();
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(today.getDate() - 6);
+    const weekStart = new Date();
+    weekStart.setDate(today.getDate() - 6);
 
     const fp = flatpickr(datePickerRef.current, {
       mode: "range",
       static: true,
       monthSelectorType: "static",
       dateFormat: "M d",
-      defaultDate: [sevenDaysAgo, today],
+      defaultDate: [weekStart, today],
       clickOpens: true,
       prevArrow:
         '<svg class="stroke-current" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12.5 15L7.5 10L12.5 5" stroke="" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -32,9 +32,7 @@ export default function StatisticsChart() {
     });
 
     return () => {
-      if (!Array.isArray(fp)) {
-        fp.destroy();
-      }
+      fp.destroy();
     };
   }, []);
 
@@ -154,7 +152,7 @@ export default function StatisticsChart() {
             Statistics
           </h3>
           <p className="mt-1 text-theme-sm text-gray-500 dark:text-gray-400">
-            Target you've set for each month
+            Target you’ve set for each month
           </p>
         </div>
         <div className="flex items-center gap-3 sm:justify-end">
@@ -165,6 +163,7 @@ export default function StatisticsChart() {
               ref={datePickerRef}
               className="h-10 w-10 cursor-pointer rounded-lg border border-gray-200 bg-white text-sm font-medium text-transparent outline-none lg:h-auto lg:w-40 lg:py-2 lg:pr-3 lg:pl-10 lg:text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:lg:text-gray-300"
               placeholder="Select date range"
+              aria-label="Date range"
             />
           </div>
         </div>

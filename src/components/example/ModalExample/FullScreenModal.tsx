@@ -12,8 +12,7 @@ export default function FullScreenModal() {
     closeModal: closeFullscreenModal,
   } = useModal();
   const handleSave = () => {
-    // Handle save logic here
-    console.log("Saving changes...");
+    // TODO: save the changes here.
     closeFullscreenModal();
   };
   return (
@@ -22,6 +21,7 @@ export default function FullScreenModal() {
         Open Modal
       </Button>
       <Modal
+        aria-label="Modal Heading"
         isOpen={isFullscreenModalOpen}
         onClose={closeFullscreenModal}
         isFullscreen={true}

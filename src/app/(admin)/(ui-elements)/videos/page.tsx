@@ -1,12 +1,9 @@
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
 import VideosExample from "@/components/ui/video/VideosExample";
-import { Metadata } from "next";
-import React from "react";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Next.js Videos | TailAdmin - Next.js Dashboard Template",
-  description:
-    "This is Next.js Videos page for TailAdmin - Next.js Tailwind CSS Admin Dashboard Template",
+  title: "Videos",
 };
 
 export default function VideoPage() {

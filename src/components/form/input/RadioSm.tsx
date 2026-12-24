@@ -33,11 +33,11 @@ const RadioSm: React.FC<RadioProps> = ({
           value={value}
           checked={checked}
           onChange={() => onChange(value)}
-          className="sr-only"
+          className="peer sr-only"
         />
         {/* Styled Radio Circle */}
         <span
-          className={`mr-2 flex h-4 w-4 items-center justify-center rounded-full border ${
+          className={`mr-2 flex h-4 w-4 items-center justify-center rounded-full border peer-focus-visible:ring-3 peer-focus-visible:ring-brand-500/20 ${
             checked
               ? "border-brand-500 bg-brand-500"
               : "border-gray-300 bg-transparent dark:border-gray-700"

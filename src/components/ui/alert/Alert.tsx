@@ -46,6 +46,7 @@ const Alert: React.FC<AlertProps> = ({
   const icons = {
     success: (
       <svg
+        aria-hidden="true"
         className="fill-current"
         width="24"
         height="24"
@@ -61,6 +62,7 @@ const Alert: React.FC<AlertProps> = ({
     ),
     error: (
       <svg
+        aria-hidden="true"
         className="fill-current"
         width="24"
         height="24"
@@ -78,6 +80,7 @@ const Alert: React.FC<AlertProps> = ({
     ),
     warning: (
       <svg
+        aria-hidden="true"
         className="fill-current"
         width="24"
         height="24"
@@ -95,6 +98,7 @@ const Alert: React.FC<AlertProps> = ({
     ),
     info: (
       <svg
+        aria-hidden="true"
         className="fill-current"
         width="24"
         height="24"
@@ -114,6 +118,7 @@ const Alert: React.FC<AlertProps> = ({
 
   return (
     <div
+      role={variant === "error" ? "alert" : "status"}
       className={`rounded-xl border p-4 ${variantClasses[variant].container}`}
     >
       <div className="flex items-start gap-3">

@@ -1,10 +1,8 @@
 import PageBreadcrumb from "@/components/common/PageBreadCrumb";
-import { Metadata } from "next";
-import React from "react";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Next.js Blank Page | TailAdmin - Next.js Dashboard Template",
-  description: "This is Next.js Blank Page TailAdmin Dashboard Template",
+  title: "Blank Page",
 };
 
 export default function BlankPage() {
@@ -18,7 +16,8 @@ export default function BlankPage() {
           </h3>
           <p className="text-sm text-gray-500 sm:text-base dark:text-gray-400">
             Start putting content on grids or panels, you can also use different
-            combinations of grids.Please check out the dashboard and other pages
+            combinations of grids. Please check out the dashboard and other
+            pages
           </p>
         </div>
       </div>

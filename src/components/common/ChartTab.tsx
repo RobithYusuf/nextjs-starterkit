@@ -1,45 +1,40 @@
-import React, { useState } from "react";
+"use client";
 
-const ChartTab: React.FC = () => {
-  const [selected, setSelected] = useState<
-    "optionOne" | "optionTwo" | "optionThree"
-  >("optionOne");
+import { useState } from "react";
+import { cn } from "@/lib/utils";
 
-  const getButtonClass = (option: "optionOne" | "optionTwo" | "optionThree") =>
-    selected === option
-      ? "shadow-theme-xs text-gray-900 dark:text-white bg-white dark:bg-gray-800"
-      : "text-gray-500 dark:text-gray-400";
+const periods = ["Monthly", "Quarterly", "Annually"] as const;
+export type Period = (typeof periods)[number];
+
+/** Segmented control. Load the data of the chosen period in `onChange`. */
+export default function ChartTab({
+  onChange,
+}: {
+  onChange?: (period: Period) => void;
+}) {
+  const [selected, setSelected] = useState<Period>("Monthly");
 
   return (
     <div className="flex items-center gap-0.5 rounded-lg bg-gray-100 p-0.5 dark:bg-gray-900">
-      <button
-        onClick={() => setSelected("optionOne")}
-        className={`w-full rounded-md px-3 py-2 text-theme-sm font-medium hover:text-gray-900 dark:hover:text-white ${getButtonClass(
-          "optionOne",
-        )}`}
-      >
-        Monthly
-      </button>
-
-      <button
-        onClick={() => setSelected("optionTwo")}
-        className={`w-full rounded-md px-3 py-2 text-theme-sm font-medium hover:text-gray-900 dark:hover:text-white ${getButtonClass(
-          "optionTwo",
-        )}`}
-      >
-        Quarterly
-      </button>
-
-      <button
-        onClick={() => setSelected("optionThree")}
-        className={`w-full rounded-md px-3 py-2 text-theme-sm font-medium hover:text-gray-900 dark:hover:text-white ${getButtonClass(
-          "optionThree",
-        )}`}
-      >
-        Annually
-      </button>
+      {periods.map((period) => (
+        <button
+          key={period}
+          type="button"
+          aria-pressed={selected === period}
+          onClick={() => {
+            setSelected(period);
+            onChange?.(period);
+          }}
+          className={cn(
+            "w-full rounded-md px-3 py-2 text-theme-sm font-medium hover:text-gray-900 dark:hover:text-white",
+            selected === period
+              ? "bg-white text-gray-900 shadow-theme-xs dark:bg-gray-800 dark:text-white"
+              : "text-gray-500 dark:text-gray-400",
+          )}
+        >
+          {period}
+        </button>
+      ))}
     </div>
   );
-};
-
-export default ChartTab;
+}

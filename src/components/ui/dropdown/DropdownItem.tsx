@@ -1,46 +1,45 @@
-import type React from "react";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface DropdownItemProps {
-  tag?: "a" | "button";
+  /** Renders a link when set, a button otherwise. */
   href?: string;
   onClick?: () => void;
+  /** Called after `onClick`; use it to close the dropdown. */
   onItemClick?: () => void;
-  baseClassName?: string;
   className?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
-export const DropdownItem: React.FC<DropdownItemProps> = ({
-  tag = "button",
+export function DropdownItem({
   href,
   onClick,
   onItemClick,
-  baseClassName = "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900",
-  className = "",
+  className,
   children,
-}) => {
-  const combinedClasses = `${baseClassName} ${className}`.trim();
+}: DropdownItemProps) {
+  const classes = cn(
+    "block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900",
+    className,
+  );
 
-  const handleClick = (event: React.MouseEvent) => {
-    if (tag === "button") {
-      event.preventDefault();
-    }
-    if (onClick) onClick();
-    if (onItemClick) onItemClick();
+  const handleClick = () => {
+    onClick?.();
+    onItemClick?.();
   };
 
-  if (tag === "a" && href) {
+  if (href) {
     return (
-      <Link href={href} className={combinedClasses} onClick={handleClick}>
+      <Link href={href} className={classes} onClick={handleClick}>
         {children}
       </Link>
     );
   }
 
   return (
-    <button onClick={handleClick} className={combinedClasses}>
+    <button type="button" className={classes} onClick={handleClick}>
       {children}
     </button>
   );
-};
+}
